@@ -2298,7 +2298,7 @@ function drawBat(c,x,y,t,vx){const w=Math.sin(t*14+x*.05)*9,s=vx>0?1:-1;c.save()
  c.fillStyle='#ffe9a8';for(const ex of[-3,3]){c.beginPath();c.arc(ex+s,-2,1.5,0,7);c.fill()}c.fillStyle='#fff';c.fillRect(-2.5,4,1.4,2.6);c.fillRect(1.1,4,1.4,2.6);c.restore()}
 let _gr=null;
 function grain(c){if(!_gr){_gr=document.createElement('canvas');_gr.width=_gr.height=128;const g=_gr.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}g.putImageData(d,0,0)}
- c.save();c.globalAlpha=.07;c.globalCompositeOperation='overlay';const o=(G.fc||0)%5*23;for(let x=-o;x<W;x+=128)for(let y=-o;y<H;y+=128)c.drawImage(_gr,x,y);c.restore()}
+ c.save();c.globalAlpha=.07;c.globalCompositeOperation='overlay';const o=(G.fc||0)%5*23,xT=window.__xT||0,xB=window.__xB||0;for(let x=-o;x<W;x+=128)for(let y=-o-xT;y<H+xB;y+=128)c.drawImage(_gr,x,y);c.restore()}
 
 /* ===== Waffen-Design, neue Waffen, detailliertere Skins ===== */
 ITEMS.w.push({id:'w26',n:'Plasma-Karabiner',p:180,sty:'smg',k:'one',col:'#b86bff',len:19,th:4,cd:120,dmg:1,spd:14,bc:'#ff6bf0',d:'Rasches Plasmafeuer.'},{id:'w27',n:'Railgun',p:300,sty:'rail',k:'one',col:'#5a6a9a',len:24,th:5,cd:700,dmg:4,spd:20,bc:'#9ad8ff',life:50,pierce:1,d:'Durchschlägt alles.'},{id:'w28',n:'Zwillingsdonner',p:220,sty:'shot',k:'spread',col:'#8a6a4a',len:20,th:6,cd:800,dmg:1,spd:9,bc:'#ffcf6b',pel:[-.32,-.16,0,.16,.32],d:'Fünf Schüsse im Fächer.'},{id:'w29',n:'Nova-Werfer',p:300,sty:'rocket',k:'rocket',col:'#d8b04a',len:22,th:8,cd:850,dmg:3,spd:8,bc:'#fff0a0',rad:110,d:'Strahlende Explosion.'},{id:'w30',n:'Gravitonkanone',p:260,sty:'blast',k:'one',col:'#4ad8a8',len:18,th:7,cd:240,dmg:2,spd:12,bc:'#7fffd8',life:60,pierce:1,d:'Durchschlägt mit Gravitationswellen.'});
@@ -2683,7 +2683,7 @@ function mDraw(){const cam=G.cam,p=G.p,w=G.mw,o=tod(),c0=c;c0.save();
  if(o.nb>0){c0.fillStyle='rgba(8,12,60,'+o.nb+')';c0.fillRect(0,0,W,H)}if(o.oa>0){c0.fillStyle='rgba(255,120,60,'+o.oa+')';c0.fillRect(0,0,W,H)}
  if(o.nb>.15){const px=p.x-cam+12,py=p.y+15,gr=c0.createRadialGradient(px,py,6,px,py,150);gr.addColorStop(0,'rgba(255,225,150,'+o.nb*.45+')');gr.addColorStop(1,'rgba(255,225,150,0)');c0.globalCompositeOperation='lighter';c0.fillStyle=gr;c0.fillRect(px-150,py-150,300,300);c0.globalCompositeOperation='source-over'}
  const ty=null,I=0;
- c0.font='bold 15px Nunito, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';c0.textAlign='center';c0.fillStyle='rgba(255,255,255,.85)';c0.fillText(o.n+(I>.4&&ty?' · '+WN[ty]:'')+(G.ev?' · '+G.ev.n:''),W/2,H-8);c0.textAlign='left';c0.restore()}
+ c0.font='bold 15px Nunito, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';c0.textAlign='center';c0.fillStyle='rgba(255,255,255,.85)';c0.fillText(o.n+(I>.4&&ty?' · '+WN[ty]:'')+(G.ev?' · '+G.ev.n:''),window.__xB>50?W*.3:W/2,H-8+(window.__xB>50?window.__xB-50:0));c0.textAlign='left';c0.restore()}
 const _upd=update,_drw=draw,_st=start,_end=end,_go=go,_dp=drawPet;
 update=function(f){_upd(f);if(G&&!G.dead)try{mUpd(f)}catch(e){console.error(e)}};
 draw=function(){_drw();if(G&&G.mw)try{mDraw()}catch(e){console.error(e)}};
@@ -3551,7 +3551,7 @@ window.bpRender=function(){const b=bpState(),lv=bpLevel();if(!b.cp)b.cp=[];setCo
    else if(sand){q.x-=(90+q.z*160)*dt;q.y+=Math.sin(q.p+=dt)*8*dt}
    else{q.x+=Math.sin(q.p+=dt*.8)*10*dt;q.y+=Math.cos(q.p*.7)*8*dt}
    if(q.y>H+6)q.y=-6;if(q.y<-6)q.y=H+6;
-   const sx=((q.x-cam*q.z*.25)%W+W)%W,sy=q.y;let a,r=1+q.z*1.6;
+   const xT=window.__xT||0,sx=((q.x-cam*q.z*.25)%W+W)%W,sy=q.y*(H+xT+(window.__xB||0))/H-xT;let a,r=1+q.z*1.6;
    if(snow){a=.75;c.fillStyle='#fff'}
    else if(ember){a=.55+.4*Math.sin(q.p*3);c.fillStyle='rgb(255,'+(110+q.z*80|0)+',40)';r*=.9}
    else if(sand){a=.28;c.fillStyle='#ffe2a8';c.fillRect(sx,sy,6+q.z*10,1);continue}
@@ -8802,6 +8802,28 @@ html.shortV #bg{-webkit-mask-image:linear-gradient(#000 58%,rgba(0,0,0,.55) 78%,
  R.style.setProperty('--ih',innerHeight+'px');R.classList.toggle('appV',app&&up);
  const sh=app&&up&&screen.height-innerHeight>=30;if(R.classList.contains('shortV')!==sh){R.classList.toggle('shortV',sh);dispatchEvent(new Event('resize'))}};
  f();addEventListener('resize',f);addEventListener('pageshow',f);addEventListener('orientationchange',()=>setTimeout(f,300));if(window.visualViewport)visualViewport.addEventListener('resize',f);[100,400,1000,2500].forEach(t=>setTimeout(f,t))})();
+</script>
+<style id="gameFull">
+/* ===== Lauf füllt den ganzen Bildschirm: keine Balken oben und unten ===== */
+html.gameX #game{top:calc(0px - env(safe-area-inset-top,0px));background:#080b26}
+html.gameX #game #x{top:calc(8px + env(safe-area-inset-top,0px))}
+html.gameX #game #fvH{top:calc(84px + env(safe-area-inset-top,0px))!important}
+/* Shop, Spind und die anderen Menüs: Hintergrund geht oben bis hinter die Uhrzeit, keine Kante */
+#shop,#lk,#bp,#qs,#lv,#on,#edit,#mp{top:calc(0px - env(safe-area-inset-top,0px))!important;padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+</style>
+<script>
+/* Das Spielfeld bleibt 450x800 (Sprünge, Plattformen, Löcher unverändert). Ist der Bildschirm höher, wird darüber (__xT) und darunter (__xB) weitergezeichnet */
+(()=>{const cvs=$('cv'),R=document.documentElement,pr=document.createElement('div');
+ pr.style.cssText='position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';document.body.append(pr);
+ let T=0,B=0,n=0;
+ const fit=()=>{const a=$('app'),r=a.getBoundingClientRect();if(!r.width||!r.height)return;const st=pr.offsetHeight,u=W/r.width,ex=Math.round((r.height+r.top)*u)-H,sT=Math.ceil(st*u),on=ex>=sT&&ex>0;
+  const h=on?Math.min(ex,420):Math.max(0,Math.min(420,Math.round(r.height*u)-H));
+  T=on?Math.min(sT,h):0;B=h-T;window.__xT=T;window.__xB=B;R.classList.toggle('gameX',on);
+  if(cvs.height!==H+h)cvs.height=H+h};
+ addEventListener('resize',()=>{n=0});
+ const FR=c.fillRect;c.fillRect=function(x,y,w,h){if(y===0&&h===H&&(T||B)){y=-T;h=H+T+B}return FR.call(c,x,y,w,h)};
+ const bx=drawBackdropX;drawBackdropX=function(q,w,h,cam,t){if(q!==c||!(T||B))return bx.apply(this,arguments);q.save();q.translate(0,-T);const t0=T,b0=B;T=B=0;try{bx(q,w,H+t0+b0,cam,t)}finally{T=t0;B=b0;q.restore()}};
+ const _d=draw;draw=function(){if(n--<=0){n=30;fit()}c.setTransform(1,0,0,1,0,T);_d.apply(this,arguments)};fit()})();
 </script>
 </body>
 </html>
