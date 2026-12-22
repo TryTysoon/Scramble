@@ -8770,6 +8770,12 @@ window.__camp={openMap,play,build};
 /* ===== Lobby 6.2: mehr Luft, Sicherheitsabstand (Notch) nur noch einmal statt doppelt ===== */
 #menu.m6{top:calc(0px - env(safe-area-inset-top,0px));bottom:calc(0px - env(safe-area-inset-bottom,0px));gap:18px!important;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(12px + max(6px,env(safe-area-inset-bottom,0px)))!important}
 html.shortV #menu.m6{padding-bottom:14px!important}
+/* body darf nichts abschneiden: sonst fehlt unten der Streifen, um den das Menü verlängert ist */
+html body{overflow:visible!important}
+/* iPhone-App: Streifen unter der Seite passend zur Schneelandschaft füllen */
+html.shortV{background:#343957}html.shortV.dk{background:#1a1b24}
+html.shortV #bg{height:var(--scrH,100%)}
+.m6Sf.pkSf svg{animation:none!important}
 .m6Hd{gap:12px}
 .m6Prof{height:60px;padding:8px 16px 4px 8px!important}.m6Coin,.m6Gear{height:60px!important}.m6Prof,.m6Coin,.m6Gear{box-sizing:border-box}.m6Coin{padding-top:4px}.m6Gear{width:56px!important;padding-top:4px!important}
 .m6Prof .m6Bd{position:absolute!important;top:-5px!important;right:-3px!important;width:14px;height:14px;min-width:0;padding:0!important;font-size:0!important;border-radius:50%;background:#ff4a6a!important;border:2px solid #fff!important;box-sizing:border-box;z-index:3}
@@ -8790,6 +8796,7 @@ html.shortV #menu.m6{padding-bottom:14px!important}
 <script>
 /* Als App auf dem Home-Bildschirm endet die Seite beim iPhone teils schon über dem unteren Rand: dann dort keinen Extra-Abstand */
 (()=>{const f=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+ document.documentElement.style.setProperty('--scrH',screen.height+'px');
  document.documentElement.classList.toggle('shortV',!!app&&innerHeight>innerWidth&&screen.height-innerHeight>=30)};f();addEventListener('resize',f)})();
 </script>
 </body>
