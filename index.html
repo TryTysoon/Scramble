@@ -8766,5 +8766,31 @@ window.__camp={openMap,play,build};
 })();
 
 </script>
+<style id="lobbyAir">
+/* ===== Lobby 6.2: mehr Luft, Sicherheitsabstand (Notch) nur noch einmal statt doppelt ===== */
+#menu.m6{top:calc(0px - env(safe-area-inset-top,0px));bottom:calc(0px - env(safe-area-inset-bottom,0px));gap:18px!important;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(12px + max(6px,env(safe-area-inset-bottom,0px)))!important}
+html.shortV #menu.m6{padding-bottom:14px!important}
+.m6Hd{gap:12px}
+.m6Prof{height:60px;padding:8px 16px 4px 8px!important}.m6Coin,.m6Gear{height:60px!important}.m6Prof,.m6Coin,.m6Gear{box-sizing:border-box}.m6Coin{padding-top:4px}.m6Gear{width:56px!important;padding-top:4px!important}
+.m6Prof .m6Bd{position:absolute!important;top:-5px!important;right:-3px!important;width:14px;height:14px;min-width:0;padding:0!important;font-size:0!important;border-radius:50%;background:#ff4a6a!important;border:2px solid #fff!important;box-sizing:border-box;z-index:3}
+.m6Logo{margin:6px auto 0!important}
+.m6Stage{gap:12px}
+.m6Bot{gap:16px}.m6Grid{gap:10px}
+.m6Card{padding:10px 2px 12px!important;gap:8px!important}.m6Card b{font-size:12.5px!important;white-space:nowrap}
+@media (min-height:761px){#menu.m6 #mc{transform:translateX(-50%) scale(1.2);transform-origin:50% 91%}}
+.m6Chips{gap:10px;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.m6Chip{height:42px;padding:0 15px!important}
+#menu.m6 #bPlay{gap:16px;padding:16px 20px!important}
+#menu.m6 #bPlay .m6PlI{display:flex;align-items:center;justify-content:center}#menu.m6 #bPlay .m6PlI svg{fill:#2a1400}
+@media (max-height:760px){#menu.m6{gap:12px!important}.m6Bot{gap:12px}.m6Stage{gap:8px}.m6Chip{height:38px}#menu.m6 #bPlay{padding:12px 18px!important}}
+@media (max-height:680px){.m6Prof,.m6Coin,.m6Gear{height:54px!important}.m6Card{padding:7px 2px 8px!important;gap:5px!important}#menu.m6 #bPlay{padding:10px 16px!important}}
+@media (max-width:374px){#menu.m6{padding-left:12px!important;padding-right:12px!important}.m6Grid{gap:8px}.m6Hd{gap:8px}.m6Chips{margin:0 -12px;padding:0 12px}.m6Card b{font-size:11.5px!important}}
+@media (orientation:landscape) and (max-height:520px){#menu.m6{gap:6px!important}.m6Prof,.m6Coin,.m6Gear{height:50px!important}}
+</style>
+<script>
+/* Als App auf dem Home-Bildschirm endet die Seite beim iPhone teils schon über dem unteren Rand: dann dort keinen Extra-Abstand */
+(()=>{const f=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+ document.documentElement.classList.toggle('shortV',!!app&&innerHeight>innerWidth&&screen.height-innerHeight>=30)};f();addEventListener('resize',f)})();
+</script>
 </body>
 </html>
