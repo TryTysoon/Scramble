@@ -436,8 +436,10 @@ html,body{font-weight:600}h1,h2,b,.big,.tabs button.on{font-weight:800}.card sma
 const $=id=>document.getElementById(id);
 const W=450,H=800;
 let save={coins:0,owned:['s0','b0','w0'],eq:{s:'s0',b:'b0',w:'w0'}};
-try{const r=localStorage.getItem('mondhuepfer')||localStorage.getItem('mondhuepfer_bak');if(r){const o=JSON.parse(r);if(o&&o.owned&&o.eq)save=o}}catch(e){}
-const persist=()=>{try{const j=JSON.stringify(save);localStorage.setItem('mondhuepfer',j);localStorage.setItem('mondhuepfer_bak',j)}catch(e){}};
+const __sv=window.__sv={j:'',t:0,ok:1,neu:0,idb:null,load(){let b=null;for(const k of['mondhuepfer','mondhuepfer_bak'])try{const o=JSON.parse(localStorage.getItem(k));if(o&&Array.isArray(o.owned)&&o.eq&&(!b||(o._t||0)>(b._t||0)))b=o}catch(e){}if(b&&!Number.isFinite(b.coins))b.coins=0;return b}};
+{const o=__sv.load();if(o)save=o;else __sv.neu=1}
+/* Schreibt nur bei Änderungen, immer mit Zeitstempel und Sicherheitskopie */
+const persist=()=>{let k;try{if(__sv.pre)__sv.pre();const t=save._t;delete save._t;const j=JSON.stringify(save);if(j===__sv.j){save._t=t;return}save._t=Date.now();k=JSON.stringify(save);__sv.j=j;if(__sv.idb)__sv.idb(k);localStorage.setItem('mondhuepfer',k);localStorage.setItem('mondhuepfer_bak',k);__sv.t=save._t;__sv.ok=1}catch(e){__sv.j='';__sv.ok=0}};
 
 const ITEMS={
  s:[{id:'s0',n:'Minze',p:0,c:'#5ad1a6',a:'#1b1f3b',d:'Der Klassiker.'},
@@ -2124,7 +2126,7 @@ try{menuUI()}catch(e){}
 /* ===== Spielstand: Autosave, Backup, Speichercode; Waffen immer kaufbar ===== */
 function shopHdr(){$('sf').style.display='none';const m=(new Date(new Date().setHours(24,0,0,0))-Date.now())/6e4|0;$('sc').textContent=tab==='c'||tab==='k'?'':tab==='w'?'Alle Waffen jederzeit kaufbar':'Tagesangebot · neue Items in '+(m/60|0)+' Std '+m%60+' Min'}
 const autoSave=()=>{try{persist()}catch(e){}};
-setInterval(autoSave,5000);
+
 addEventListener('pagehide',autoSave);addEventListener('beforeunload',autoSave);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSave()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -9622,8 +9624,8 @@ function open(){if(on||cur!=='game'||!G||G.dead||G.rv)return;on=1;clr();const te
  pa.innerHTML='<div class="pa5b"><h2>Pause</h2><div class="pa5s"><div><b>'+Math.max(0,Math.floor(G.dist||0))+' m</b>Strecke</div><div><b>'+(G.got||0)+'</b>Münzen</div></div><button class="big" data-a="go">Weiter</button><div class="pa5t"><button data-a="re">Neu starten</button><button data-a="so"></button></div><button class="q" data-a="q">'+(test?'Zurück zum Editor':'Lauf beenden')+'</button>'+(own||test?'':'<small>Münzen aus diesem Lauf gehen verloren.</small>')+'</div>';
  const B=a=>pa.querySelector('[data-a='+a+']'),s=B('so'),sl=()=>s.textContent=$('bMute').textContent;sl();
  B('go').onclick=()=>{shut();if(G&&G.p)G.p.inv=Math.max(G.p.inv||0,30)};s.onclick=()=>{$('bMute').click();sl()};
- B('re').onclick=()=>{const c=G.camp;shut();if(c!=null&&window.__camp)window.__camp.play(c);else $('bAgain').click()};
- B('q').onclick=()=>{shut();quit.call(x)};pa.classList.add('on');try{sfx('ui')}catch(e){}}
+ B('re').onclick=()=>{const c=G.camp;shut();if(window.__svEnd)window.__svEnd();if(c!=null&&window.__camp)window.__camp.play(c);else $('bAgain').click()};
+ B('q').onclick=()=>{shut();if(!(window.__svEnd&&window.__svEnd()))quit.call(x)};pa.classList.add('on');try{sfx('ui')}catch(e){}}
 x.onclick=e=>{if(G&&!G.dead&&!G.rv&&!G.online&&cur==='game')open();else quit.call(x,e)};x.setAttribute('aria-label','Pause');
 const _u=update;update=function(){if(on)return;return _u.apply(this,arguments)};
 const _g=go;go=function(){if(on)shut();return _g.apply(this,arguments)};
@@ -10012,6 +10014,125 @@ drawBarriers=function(){const A=G.ar,t=G.t,cam=G.cam,k=Math.min(1,A.t/30),w=A.w|
   if(x<-20||x>W+20){const s=x<0?-1:1,X=s<0?26:W-26,Y=cl(e.y+e.h/2,180,600)+Math.sin(t*6)*3;c.save();c.translate(X,Y);c.scale(s,1);c.fillStyle='#ff4a4a';c.strokeStyle='#1a0610';c.lineWidth=3;c.beginPath();c.moveTo(16,0);c.lineTo(-7,-15);c.lineTo(-1,0);c.lineTo(-7,15);c.closePath();c.stroke();c.fill();c.restore()}}};
 /* Stufe unter der Lebensleiste */
 const _h=drawArenaHud;drawArenaHud=function(){_h.apply(this,arguments);const A=G.ar;if(!A||!A.k||A.ph==='win')return;const a=A.ph==='intro'?cl((A.t-95)/20,0,1):1;if(a<=0)return;c.save();c.globalAlpha=a;c.font='900 13px Nunito,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(10,6,40,.9)';const s='Stufe '+A.k;c.strokeText(s,W/2,129.500);c.fillStyle='#ffffff';c.fillText(s,W/2,129.500);c.restore()};
+})();
+</script>
+<style>
+.sv7{display:flex;align-items:center;gap:8px;padding:10px 14px;font:800 13px Nunito,system-ui,sans-serif;color:#9dffc4}
+.sv7:before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1fae67;color:#fff;font-size:13px;flex:none}
+.sv7.no{color:#ffb0a8}.sv7.no:before{content:"!";background:#e0455a}
+</style>
+<script>
+/* ===== Speichern 2.0: sofort, doppelt gesichert, auch mitten im Lauf ===== */
+(()=>{
+const SV=window.__sv,ok=o=>o&&typeof o==='object'&&Array.isArray(o.owned)&&o.eq;
+/* Zweiter Speicherplatz (IndexedDB), falls der erste geleert wird */
+let db=null,last='',tm=0,ready=0;
+const open=()=>new Promise((y,n)=>{try{const r=indexedDB.open('scramble',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}catch(e){n(e)}});
+const put=()=>{clearTimeout(tm);tm=0;if(!db||!ready||!last)return;try{const t=db.transaction('kv','readwrite').objectStore('kv');t.put(last,'save');let l=null;try{l=localStorage.getItem(LK)}catch(e){}if(l)t.put(l,'lv');else t.delete('lv')}catch(e){}};
+SV.idb=k=>{last=k;if(!tm)tm=setTimeout(put,400)};
+const get=k=>new Promise(y=>{try{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>y(r.result);r.onerror=()=>y(null)}catch(e){y(null)}});
+(async()=>{try{db=await open()}catch(e){return}
+ if(SV.neu&&!(save.runs>0)){let o=null;const r=await get('save'),l=await get('lv');try{o=JSON.parse(r)}catch(e){}
+  if(ok(o)&&!(G&&cur==='game')){save=o;SV.j='';ready=1;try{if(l&&!localStorage.getItem(LK))localStorage.setItem(LK,l)}catch(e){}last=r;persist();put();let z=0;try{z=sessionStorage.sv7;sessionStorage.sv7=1}catch(e){z=1}if(!z)location.reload();else{setCoins();settle()}return}}
+ ready=1;if(!last)last=JSON.stringify(save);put()})();
+
+/* Laufender Lauf: jede Sekunde merken, nach einem Absturz gutschreiben */
+const live=()=>G&&G.p&&!G.dead&&!G.lvl&&!G.tut&&!G.online&&!G.test;
+const xpOf=()=>20+Math.floor(G.dist/8)+Math.max(0,(save.kills||0)-(G.k0||0))*3+Math.floor((G.got||0)/2);
+function settle(){const r=save.run;if(!r)return;delete save.run;const d=Math.max(0,Math.floor(+r.d||0)),n=Math.max(0,Math.floor(+r.c||0))+Math.floor(d/100);
+ if(d>0||n>0){save.coins+=n;save.tot=(save.tot||0)+n;save.runs=(save.runs||0)+1;if(!r.m&&d>(save.best||0))save.best=d;try{bpAdd(Math.max(0,Math.floor(+r.x||0)))}catch(e){}try{chkAch()}catch(e){}}
+ persist();try{setCoins()}catch(e){}if(n>0)setTimeout(()=>{try{toast('Dein letzter Lauf wurde gesichert: +'+n+' Münzen')}catch(e){}},900)}
+function note(){if(live()&&cur==='game')save.run={c:G.got||0,d:G.dist||0,m:G.md7?1:0,x:xpOf()};else if(save.run){if(G&&G.dead)delete save.run;else settle()}}
+/* Lauf ist normal zu Ende: nie doppelt gutschreiben */
+SV.pre=()=>{if(save.run&&G&&G.dead)delete save.run};
+settle();
+const _e=end;end=function(){if(live())delete save.run;return _e.apply(this,arguments)};
+setInterval(()=>{if(!document.hidden){note();persist()}},1000);
+const out=()=>{note();persist();put()};
+addEventListener('pagehide',out);addEventListener('freeze',out);document.addEventListener('visibilitychange',()=>{if(document.hidden)out()});
+/* Nach jedem Tippen im Menü sofort speichern */
+document.addEventListener('click',()=>{if(cur!=='game')setTimeout(persist,0)});
+
+/* Zwei offene Fenster: der neuere Spielstand gewinnt */
+function sync(){try{const o=SV.load();if(ok(o)&&(o._t||0)>(save._t||0)){if(live()&&cur==='game')return;delete o.run;save=o;SV.j='';setCoins();if(cur&&cur!=='game')go(cur)}}catch(e){}}
+addEventListener('storage',e=>{if(e.key==='mondhuepfer')sync()});addEventListener('pageshow',e=>{if(e.persisted)sync()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+
+/* Lauf beenden und neu starten: Münzen werden immer gutgeschrieben */
+window.__svEnd=()=>{if(!live())return false;G.rvN=99;end();return true};
+
+/* Anzeige in den Einstellungen */
+const row=document.createElement('div');row.className='sv7';row.setAttribute('role','status');
+const h=[...document.querySelectorAll('.st5 h4')].find(e=>e.textContent==='Spielstand');if(h)h.nextElementSibling.prepend(row);
+const show=()=>{row.classList.toggle('no',!SV.ok);const s=Math.max(0,Math.round((Date.now()-(SV.t||Date.now()))/1000));row.textContent=SV.ok?'Automatisch gespeichert · '+(s<5?'gerade eben':s<60?'vor '+s+' Sekunden':'vor '+Math.round(s/60)+' Min.'):'Speichern klappt hier nicht. Bist du im privaten Modus?'};
+show();setInterval(show,1000);let w=0;setInterval(()=>{if(!SV.ok&&!w){w=1;try{toast('Achtung: Dein Spielstand kann hier nicht gespeichert werden.')}catch(e){}}},3000);
+})();
+</script>
+<script>window.__GID='104713108833-p3mfiq0a6ns1m33ig9cd8mrenbu3g0jb.apps.googleusercontent.com'</script><style>
+#ggO{position:fixed;inset:0;z-index:10200;display:none;align-items:center;justify-content:center;background:rgba(8,10,30,.88);padding:18px;color:#fff}#ggO.on{display:flex}
+.ggB{width:100%;max-width:350px;box-sizing:border-box;background:linear-gradient(170deg,#3a2ac0,#160c52);border:2px solid rgba(160,190,255,.5);border-radius:22px;padding:20px 16px;text-align:center}
+.ggB h3{margin:0 0 6px;font:1000 22px var(--hd,Nunito),system-ui,sans-serif}.ggB p{margin:0 0 14px;font:700 14px/1.4 Nunito,system-ui,sans-serif;color:#d5d8ff}
+.ggC{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:2px solid rgba(255,214,110,.6);background:rgba(0,0,40,.35);color:#fff;text-align:left;font:700 13px/1.5 Nunito,system-ui,sans-serif}
+.ggC b{display:block;font-size:16px;color:#ffd96b}.ggX{background:none;border:0;color:#c9ccff;font:800 14px Nunito,system-ui,sans-serif;padding:10px;min-height:44px}
+#bGoo{white-space:nowrap}
+</style>
+<script>
+/* ===== Google-Anmeldung: Spielstand im versteckten App-Ordner von Google Drive ===== */
+(()=>{
+const ID=window.__GID||'';if(!ID)return;
+const SV=window.__sv,SC='https://www.googleapis.com/auth/drive.appdata',API='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/files',FN='scramble-spielstand.json',KEY='scr_google';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const tok=()=>S.tok&&S.exp>Date.now()+30000?S.tok:null;
+const fp=o=>[o.coins,(o.owned||[]).length,o.runs||0,o.best||0,o.kills||0,o.tot||0,JSON.stringify(o.cr||0),JSON.stringify(o.eq||0)].join('|');
+const good=o=>o&&typeof o==='object'&&Array.isArray(o.owned)&&o.eq;
+const say=t=>{try{toast(t)}catch(e){}};
+let busy=0,asking=0,client=null,state='',synced=0;
+/* Google-Skript */
+const ld=()=>{if(window.google&&google.accounts&&google.accounts.oauth2)return init();if(document.getElementById('gsiS'))return;const s=document.createElement('script');s.id='gsiS';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=init;s.onerror=()=>s.remove();document.head.append(s)};
+function init(){if(client)return;client=google.accounts.oauth2.initTokenClient({client_id:ID,scope:SC,callback:async r=>{
+  if(!r||r.error||!r.access_token){state='';ui();return say('Anmelden hat nicht geklappt.')}
+  if(!google.accounts.oauth2.hasGrantedAllScopes(r,SC)){state='';ui();return say('Bitte erlaube das Speichern, sonst geht es nicht.')}
+  S.tok=r.access_token;S.exp=Date.now()+(+r.expires_in||3600)*1000;S.on=1;keep();state='';await sync(1)},
+ error_callback:e=>{state='';ui();say(e&&e.type==='popup_failed_to_open'?'Das Google-Fenster wurde blockiert. Erlaube Pop-ups und versuche es noch mal.':'Anmeldung abgebrochen.')}})}
+async function call(u,o){o=o||{};const t=tok();if(!t)throw Error('auth');const r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401){S.tok='';keep();throw Error('auth')}if(r.status===404)throw Error('weg');if(!r.ok)throw Error('http '+r.status);return r}
+const body=()=>JSON.stringify({save:JSON.parse(JSON.stringify(save,(k,v)=>k==='run'?undefined:v)),lv:(()=>{try{return localStorage.getItem(LK)}catch(e){return null}})()});
+async function meta(){const j=await(await call(API+'files?spaces=appDataFolder&pageSize=1&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)&q='+encodeURIComponent("name='"+FN+"' and trashed=false"))).json();return(j.files||[])[0]||null}
+async function push(id){persist();const f=fp(save),r=save.runs||0,b=body();let j;
+ if(id)j=await(await call(UP+'/'+id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:b})).json();
+ else{const B='scr'+Date.now();j=await(await call(UP+'?uploadType=multipart&fields=id,modifiedTime',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+B},body:'--'+B+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:FN,parents:['appDataFolder']})+'\r\n--'+B+'\r\nContent-Type: application/json\r\n\r\n'+b+'\r\n--'+B+'--'})).json()}
+ S.id=j.id;S.mt=j.modifiedTime;S.fp=f;S.runs=r;S.at=Date.now();keep()}
+function take(c,m){try{localStorage.setItem('mondhuepfer_vor',JSON.stringify(save))}catch(e){}save=c.save;delete save.run;SV.j='';persist();if(c.lv)try{localStorage.setItem(LK,c.lv)}catch(e){}
+ S.id=m.id;S.mt=m.modifiedTime;S.fp=fp(save);S.runs=save.runs||0;S.at=Date.now();keep();setCoins();if(cur!=='game')go(cur||'menu')}
+/* Zwei verschiedene Spielstände: der Spieler entscheidet */
+const O=document.createElement('div');O.id='ggO';O.setAttribute('role','dialog');document.body.append(O);
+const card=o=>(o.coins||0).toLocaleString('de-DE')+' Münzen · '+(o.owned||[]).length+' Teile<br>Rekord '+(o.best||0)+' m · '+(o.runs||0)+' Läufe';
+const ask=c=>new Promise(y=>{asking=1;O.innerHTML='<div class="ggB"><h3>Welcher Spielstand?</h3><p>In deinem Google-Konto liegt ein anderer Spielstand als auf diesem Gerät. Der andere wird ersetzt.</p><button class="ggC" data-a="c"><b>Aus dem Google-Konto</b>'+card(c)+'</button><button class="ggC" data-a="l"><b>Von diesem Gerät</b>'+card(save)+'</button><button class="ggX" data-a="x">Später entscheiden</button></div>';O.classList.add('on');O.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{O.classList.remove('on');asking=0;y(b.dataset.a)})});
+async function sync(loud){if(busy||asking||!tok()||cur==='game')return;busy=1;ui();try{
+  const m=await meta();
+  if(!m){await push(null)}
+  else{const f=fp(save),mine=S.id===m.id&&S.mt===m.modifiedTime,same=S.id===m.id&&S.fp===f;
+   if(mine){if(!same){if((save.runs||0)<(S.runs||0)){const c=await(await call(API+'files/'+m.id+'?alt=media')).json();if(!good(c.save))await push(m.id);else{const a=await ask(c.save);if(a==='c')take(c,m);else if(a==='l')await push(m.id);else{S.hold=1;keep();throw Error('spaeter')}}}else await push(m.id)}}
+   else{let c=null;try{c=await(await call(API+'files/'+m.id+'?alt=media')).json()}catch(e){if(e.message==='auth')throw e;if(!(e instanceof SyntaxError))throw e}
+    if(!c||!good(c.save))await push(m.id);
+    else if(fp(c.save)===f){S.id=m.id;S.mt=m.modifiedTime;S.fp=f;S.runs=save.runs||0;S.at=Date.now();keep()}
+    else if(same||!((save.runs||0)>0||(save.owned||[]).length>3||save.coins>0)){take(c,m);loud=2}
+    else{const a=await ask(c.save);if(a==='c'){take(c,m);loud=2}else if(a==='l')await push(m.id);else{S.hold=1;keep();throw Error('spaeter')}}}}
+  S.hold=0;keep();synced=1;if(!S.nm)try{S.nm=((await(await call(API+'about?fields=user(displayName)')).json()).user||{}).displayName||'';keep()}catch(e){}
+  state='';if(loud)say(loud===2?'Spielstand aus deinem Google-Konto geladen!':'Angemeldet! Dein Spielstand ist jetzt in deinem Google-Konto.')
+ }catch(e){state=e.message==='auth'||e.message==='spaeter'?'':'net';if(loud&&state==='net')say('Google ist gerade nicht erreichbar. Ich versuche es später noch mal.')}
+ busy=0;ui()}
+/* Automatisch hochladen, sobald sich etwas geändert hat */
+setInterval(()=>{if(S.on&&!S.hold&&!document.hidden&&navigator.onLine!==false&&tok()&&cur!=='game'&&(!synced||fp(save)!==S.fp))sync()},15000);
+{const _e=end;end=function(){const r=_e.apply(this,arguments);if(G&&G.dead&&S.on&&!S.hold&&tok()&&synced&&S.id)setTimeout(async()=>{if(busy||asking||fp(save)===S.fp)return;busy=1;try{const m=await meta();if(m&&m.id===S.id&&m.modifiedTime===S.mt&&(save.runs||0)>=(S.runs||0))await push(m.id);state=''}catch(e){state=e.message==='auth'?'':'net'}busy=0;ui()},1200);return r}}
+function login(){if(tok()){S.hold=0;return sync(1)}ld();if(!client)return say('Einen Moment, Google wird geladen. Tippe gleich noch mal.');state='on';ui();client.requestAccessToken({prompt:S.on?'':'select_account'})}
+function logout(){const t=S.tok;S={};keep();synced=0;state='';ui();if(t&&window.google)try{google.accounts.oauth2.revoke(t,()=>{})}catch(e){}say('Abgemeldet. Dein Spielstand bleibt auf diesem Gerät.')}
+/* Zeile in den Einstellungen */
+const h=[...document.querySelectorAll('.st5 h4')].find(e=>e.textContent==='Spielstand'),bx=h&&h.nextElementSibling,mk=(id,ic)=>{const r=document.createElement('div');r.className='st5r';r.innerHTML='<i style="--k:'+(id==='bGoo'?'#4a8cff':'#7a6bff')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:#fff;fill:none">'+ic+'</svg></i><span></span><em></em>';const b=document.createElement('button');b.id=id;b.type='button';r.append(b);bx.insertBefore(r,bx.children[1]||null);return[r,b]};
+let R,L;if(bx){L=mk('bGoX','<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>');R=mk('bGoo','<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.500 4.300 4.300 0 0 1 17.500 18M12 20v-8M9 14.500l3-3 3 3"/>');R[1].onclick=login;L[1].onclick=logout}
+function ui(){if(!R)return;const t=tok(),s=!S.on?'Mit Google anmelden':busy||state==='on'?'Google: einen Moment …':S.hold?'Google: Spielstand wählen':state==='net'?'Google: gerade nicht erreichbar':t?'Google: gesichert':'Google: antippen zum Sichern';
+ R[0].children[1].textContent=s;R[1].setAttribute('aria-label',s);R[0].children[2].textContent=S.on&&t&&S.nm&&!busy?S.nm.slice(0,14):'›';L[0].style.display=S.on?'':'none';L[0].children[1].textContent='Von Google abmelden';L[0].children[2].textContent='›';L[1].setAttribute('aria-label','Von Google abmelden')}
+ui();setInterval(ui,5000);if('requestIdleCallback'in window)requestIdleCallback(ld,{timeout:4000});else setTimeout(ld,1500);if(S.on&&!S.hold&&tok())setTimeout(()=>sync(),1500);
+$('bMore')&&$('bMore').addEventListener('click',ld);window.__goog={sync,S:()=>S};
 })();
 </script>
 </body>
