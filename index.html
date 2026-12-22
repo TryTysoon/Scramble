@@ -8772,8 +8772,11 @@ window.__camp={openMap,play,build};
 html.shortV #menu.m6{padding-bottom:14px!important}
 /* body darf nichts abschneiden: sonst fehlt unten der Streifen, um den das Menü verlängert ist */
 html body{overflow:visible!important}
-/* iPhone-App: Landschaft läuft unten weich in die Grundfarbe aus, die bis zum Bildschirmrand reicht (keine Kante) */
-html.shortV{background:#080b26;padding-bottom:0!important}html.shortV #menu.m6{bottom:0}html.shortV body{background:none}
+/* iPhone-App: iOS 26 gibt der App sonst eine Statusleiste zu wenig Höhe (WebKit 301108). Ist die Seite bildschirmhoch, wächst die App bis ganz unten */
+html.appV{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));background:#080b26;overflow:hidden auto!important;overscroll-behavior:none}
+/* solange (oder falls) iOS noch die kurze Höhe meldet: Inhalt im sichtbaren Bereich halten */
+html.appV{padding-bottom:0!important}html.appV #menu.m6{bottom:0}html.appV:not(.shortV) #edit{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+html.shortV body{background:none;height:calc(var(--ih) - env(safe-area-inset-top,0px))}
 html.shortV #bg{-webkit-mask-image:linear-gradient(#000 58%,rgba(0,0,0,.55) 78%,transparent 97%);mask-image:linear-gradient(#000 58%,rgba(0,0,0,.55) 78%,transparent 97%)}
 .m6Sf.pkSf svg{animation:none!important}
 .m6Hd{gap:12px}
@@ -8794,9 +8797,11 @@ html.shortV #bg{-webkit-mask-image:linear-gradient(#000 58%,rgba(0,0,0,.55) 78%,
 @media (orientation:landscape) and (max-height:520px){#menu.m6{gap:6px!important}.m6Prof,.m6Coin,.m6Gear{height:50px!important}}
 </style>
 <script>
-/* Als App auf dem Home-Bildschirm endet die Seite beim iPhone teils schon über dem unteren Rand: dann dort keinen Extra-Abstand */
-(()=>{const f=()=>{const app=navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
- document.documentElement.classList.toggle('shortV',!!app&&innerHeight>innerWidth&&screen.height-innerHeight>=30)};f();addEventListener('resize',f)})();
+/* Als App auf dem Home-Bildschirm: volle Höhe anfordern und merken, ob iOS sie schon gegeben hat */
+(()=>{const R=document.documentElement,f=()=>{const app=!!navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,up=innerHeight>innerWidth;
+ R.style.setProperty('--ih',innerHeight+'px');R.classList.toggle('appV',app&&up);
+ const sh=app&&up&&screen.height-innerHeight>=30;if(R.classList.contains('shortV')!==sh){R.classList.toggle('shortV',sh);dispatchEvent(new Event('resize'))}};
+ f();addEventListener('resize',f);addEventListener('pageshow',f);addEventListener('orientationchange',()=>setTimeout(f,300));if(window.visualViewport)visualViewport.addEventListener('resize',f);[100,400,1000,2500].forEach(t=>setTimeout(f,t))})();
 </script>
 </body>
 </html>
