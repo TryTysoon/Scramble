@@ -1267,7 +1267,7 @@ function pat(c,sk){const k=PAT[sk.id];if(!k)return;const A=shade(sk.c,-.4),L='rg
  else if(k==='wave'){c.strokeStyle=L;c.beginPath();for(let x=-10;x<=10;x+=2)c.lineTo(x,-7+Math.sin(x*.9)*1.6);c.stroke()}
  else if(k==='flame'){c.fillStyle='#ffb04a';for(let x=-9;x<=9;x+=6){c.beginPath();c.moveTo(x-3,-3);c.lineTo(x,-10);c.lineTo(x+3,-3);c.fill()}}
  c.strokeStyle='#141733';c.lineWidth=1.6}
-const CODES={MONDLICHT:{c:50},HUEPFER:{c:100},SCHLEIM:{c:150},STERNENSTAUB:{c:250},NACHTWACHE:{c:500},KUECKEN:{i:'p7013'},WAUWAU:{i:'p7037'},SPUKI:{i:'p7068'},DRACHENEI:{i:'p7105'},SHUTRITTER:{c:300,i:'s2'}};
+const CODES={};
 function drawPet(c,pt,x,y,t,st){
  st=st===2?2:st?1:0;const s=pt.sh,O='#141733',C=pt.c,A=pt.a,L=shade(C,.35),D=shade(C,-.25),bl=(t%3.4)>3.25;
  const eye=(ex,ey,r)=>{c.fillStyle=O;if(bl)c.fillRect(ex-r,ey-.6,r*2,1.2);else{c.beginPath();c.arc(ex,ey,r,0,7);c.fill();c.fillStyle='#fff';c.fillRect(ex-r*.1,ey-r*.8,r*.8,r*.8)}};
@@ -2152,7 +2152,6 @@ $('bExp').onclick=async()=>{const c=saveCode();try{await navigator.clipboard.wri
 $('bImp').onclick=()=>{const c=prompt('Speichercode einfügen:');if(!c)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!o||!Array.isArray(o.owned)||!o.eq)throw 0;if(!confirm('Aktuellen Spielstand durch diesen Code ersetzen?'))return;save=o;persist();location.reload()}catch(e){alert('Dieser Code ist ungültig.')}};
 
 /* ===== Admin-Code: schaltet alles frei ===== */
-CODES.ADMIN67={all:1};
 function codeUI(g){
  g.innerHTML='<div class="card" style="grid-column:1/-1"><b>Code einlösen</b><input id="cIn" maxlength="20" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="width:100%;box-sizing:border-box;text-align:center;text-transform:uppercase"><button id="cGo">Einlösen</button><small id="cMsg"></small><small>'+(save.codes||[]).length+' von '+Object.keys(CODES).length+' Codes eingelöst.</small></div>';
  $('cGo').onclick=()=>{const k=$('cIn').value.trim().toUpperCase().replace(/\s/g,''),d=CODES[k],m=$('cMsg');
@@ -8915,11 +8914,9 @@ function draw(ts){const cv=C.cv,dp=Math.min(2,devicePixelRatio||1),W=innerWidth,
 <script>
 /* ===== Codes 2.0: neue Codes mit Kisten, XP, Pokalen, Kamin, Glücksrad und schöner Einlöse-Show ===== */
 (()=>{
-for(const k of Object.keys(CODES))if(k!=='ADMIN67')delete CODES[k];
-Object.assign(CODES,{
- WINTERFEST26:{c:300,k:0},SCHNEEFLOCKE:{k:1},GOLDRAUSCH:{c:750},SCRAMBLE:{k:2},POKALJAGD:{pk:150},XPBOOST:{xp:400},
- KAMINFEUER:{cab:1},GLUECKSRAD:{k:1},MEGAPACK:{c:400,k:1,xp:200},HELDENSTART:{c:300,i:'s6021'},
- KUECKEN:{i:'p7013'},WAUWAU:{i:'p7037'},SPUKI:{i:'p7068'},DRACHENEI:{i:'p7105'}});
+Object.assign(CODES,{"0001f3b5117f7630":{"c": 750},"12a8620db01e951c":{"i": "p7037"},"281dd325357ffbd0":{"i": "p7013"},"40bfcdb533360a3a":{"c": 300, "i": "s6021"},"4ec80f9df36acaf6":{"i": "p7105"},"52eb30f53f40b170":{"k": 1},"540c66cd8c7e40ec":{"c": 400, "k": 1, "xp": 200},"5892503dd65bc9fb":{"c": 350},"6e665a1dcfbfb54c":{"pk": 150},"7f441f5d2509fc9e":{"xp": 400},"8de81685946d173f":{"all": 1},"999ffeedf56f3c0f":{"k": 1},"99f45085f70154a6":{"i": "p7068"},"b988e3ed5edf8acb":{"k": 2},"cd98658d5eae4df6":{"c": 300, "k": 0}});
+const norm=k=>String(k||'').toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z0-9]/g,''),HM={},hash=k=>{if(HM[k])return HM[k];let h=0x811c9dc5,g=0x9e3779b9;for(let r=0;r<3000;r++){for(let i=0;i<k.length;i++){const c=k.charCodeAt(i);h=Math.imul(h^c,16777619)>>>0;g=Math.imul(g+c+(h>>>13),2654435761)>>>0;g=(g^g>>>15)>>>0}h=(h^r)>>>0}return HM[k]=h.toString(16).padStart(8,'0')+g.toString(16).padStart(8,'0')},hat=k=>CODES[hash(k)];
+const xpNach=()=>{const m=save.mod;if(m&&m.xpV>0&&(!window.__bpAn||__bpAn())){const n=m.xpV;delete m.xpV;bpAdd(n);persist();try{toast('+'+n+' Scramble-Pass-XP aus deinen Codes')}catch(e){}}};setTimeout(xpNach,1500);setInterval(xpNach,20000);
 const CN=['Holzkiste','Silberkiste','Goldkiste'];
 document.head.insertAdjacentHTML('beforeend',`<style>
 .cd2{grid-column:1/-1;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box;position:relative;overflow:hidden;border-radius:20px;padding:18px 16px 16px;background:radial-gradient(120% 90% at 50% 0%,#4a2ad0,#1e0f6a 60%,#120838);border:1.5px solid rgba(255,214,110,.4);box-shadow:0 12px 30px rgba(0,0,0,.4);text-align:center;color:#fff}
@@ -8945,19 +8942,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 /* Belohnungen nacheinander zeigen */
 function show(list,done){const n=list.shift();if(!n){done&&done();return}n(()=>show(list,done))}
-codeUI=function(g){const used=save.codes||[],tot=Object.keys(CODES).filter(k=>k!=='ADMIN67').length,usedN=used.filter(k=>CODES[k]&&k!=='ADMIN67').length;
+codeUI=function(g){const used=save.codes||[],tot=Object.values(CODES).filter(d=>!d.all).length,usedN=used.filter(k=>hat(k)&&!hat(k).all).length;
  g.innerHTML='<div class="cd2"><div class="cdI"><svg viewBox="0 0 24 24" fill="none" stroke="#3a2000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1"/></svg></div><h3>Code einlösen</h3><p>Geheime Codes geben Münzen, Kisten, XP, Pokale und mehr.</p>'+
   '<div class="cdRow"><input id="cIn" size="6" maxlength="20" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="cdGo" id="cGo">Einlösen</button></div><div class="cdM" id="cMsg"></div>'+
-  '<div class="cdC"><b>'+usedN+'</b> von '+tot+' Codes eingelöst</div>'+(usedN?'<div class="cdU">'+used.filter(k=>CODES[k]&&k!=='ADMIN67').map(k=>'<span>✓ '+k+'</span>').join('')+'</div>':'')+'</div>';
+  '<div class="cdC"><b>'+usedN+'</b> von '+tot+' Codes eingelöst</div>'+(usedN?'<div class="cdU">'+used.filter(k=>hat(k)&&!hat(k).all).map(k=>'<span>✓ '+k+'</span>').join('')+'</div>':'')+'</div>';
  const inp=$('cIn'),m=$('cMsg'),bad=t=>{m.className='cdM no';m.textContent=t;inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');try{sfx('hit')}catch(e){}};
  inp.onkeydown=e=>{if(e.key==='Enter')$('cGo').click()};
- $('cGo').onclick=()=>{const k=inp.value.trim().toUpperCase().replace(/\s/g,''),d=CODES[k];
+ $('cGo').onclick=()=>{const k=norm(inp.value),d=k&&hat(k)?Object.assign({},hat(k)):null;
   if(!k)return bad('Gib zuerst einen Code ein.');if(!d)return bad('Diesen Code gibt es nicht.');
   if(d.all){let n=0;for(const t in ITEMS)ITEMS[t].forEach(it=>{if(!save.owned.includes(it.id)){save.owned.push(it.id);n++}});save.coins+=100000;const b=bpState();b.xp=BP_LV*BP_XP;persist();setCoins();m.className='cdM ok';m.textContent='Admin: '+n+' Items freigeschaltet, +100000 Münzen, Scramble Pass voll!';inp.value='';return}
   save.codes=save.codes||[];if(save.codes.includes(k))return bad('Diesen Code hast du schon eingelöst.');
   save.codes.push(k);const q=[];
   if(d.i){const t=d.i[0],it=find(t,d.i);if(it&&!save.owned.includes(it.id)){save.owned.push(it.id);q.push(nx=>rvShow({lab:'Code · '+RN[rk(it)],rar:rk(it),title:it.n,sub:'Neu im Spind',art:cv=>itemPrev(cv,t,it),onClose:nx}))}else d.c=(d.c||0)+100}
-  if(d.xp){bpAdd(d.xp);q.push(nx=>{try{toast('+'+d.xp+' Scramble-Pass-XP')}catch(e){}nx()})}
+  if(d.xp){const jetzt=!window.__bpAn||__bpAn();if(jetzt)bpAdd(d.xp);else{const m=save.mod||(save.mod={});m.xpV=(m.xpV||0)+d.xp}q.push(nx=>{try{toast('+'+d.xp+' Scramble-Pass-XP'+(jetzt?'':' ab dem 1. Januar'))}catch(e){}nx()})}
   if(d.pk&&window.pkAdd){pkAdd(d.pk);q.push(nx=>{try{toast('+'+d.pk+' Pokale')}catch(e){}nx()})}
   if(d.cab){const s=(save.mod=save.mod||{});s.cab={t:Date.now()-120000*15};q.push(nx=>{try{toast('Der Kamin in der Winterfest-Hütte ist voller Münzen!')}catch(e){}nx()})}
   if(d.spin){(save.mod=save.mod||{}).sd=null;q.push(nx=>{try{toast('Extra-Gratis-Dreh am Glücksrad!')}catch(e){}nx()})}
