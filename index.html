@@ -349,7 +349,7 @@ html,body{font-weight:600}h1,h2,b,.big,.tabs button.on{font-weight:800}.card sma
 #lk #lkPv{width:84px;height:84px}
 }
 .gh40{position:fixed;inset:0;z-index:10300;transition:opacity .25s;touch-action:none}.gh40.weg{opacity:0;pointer-events:none}.gh40 canvas{width:100%;height:100%;display:block}.gh40 button{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border:3px solid #0a0616;border-radius:14px;background:linear-gradient(#ff8a8a,#e8304a);color:#fff;font:900 17px/1 system-ui;box-shadow:inset 0 2.5px 0 rgba(255,255,255,.36),0 4px 0 #0a0616}</style>
-<style>#app #menu.m6 .m6Card b.spN{font-size:min(10.6px,2.6vw)!important;letter-spacing:-.25px!important;line-height:1.6}@media (orientation:landscape) and (max-height:520px){#app #menu.m6 .m6Card b.spN{font-size:8.5px!important}}</style></head>
+<style>#app #menu.m6 .m6Card b.spN{font-size:min(10.6px,2.6vw)!important;letter-spacing:-.25px!important;line-height:1.6}@media (orientation:landscape) and (max-height:520px){#app #menu.m6 .m6Card b.spN{font-size:8.5px!important}}</style><script>(function(){var n=document.body&&document.body.querySelectorAll('style,link,meta');if(n)for(var i=0;i<n.length;i++)document.head.appendChild(n[i])})()</script></head>
 <body>
 <canvas id="bg" width="450" height="800"></canvas>
 <div id="app">
@@ -14192,6 +14192,7 @@ html.k39 body:not(#_):not(#_) .a7U small{font-size:12.5px!important}
 html.k39 body:not(#_):not(#_) .k23 .m{gap:9px!important;padding:9px 10px 12px!important}
 html.k39 body:not(#_):not(#_) .mfO h2,html.k39 body:not(#_):not(#_) .m17 h2,html.k39 body:not(#_):not(#_) #mf h2{text-shadow:var(--o3)!important}</style>
 <style>
+body{font-size:16px}
 /* Aufgeräumt: nichts mehr abgeschnitten, gleiche Schriftstärke, richtiges Seitenverhältnis im Editor */
 #lk #lkInfo>*{flex-shrink:0!important}
 #lk #lkInfo #lkSt.dopp{display:none!important}
@@ -14201,7 +14202,7 @@ html.k39 body:not(#_):not(#_) .mfO h2,html.k39 body:not(#_):not(#_) .m17 h2,html
 #lk #lkInfo[data-eng^="12"] #lkSa{display:none!important}
 #lk #lkInfo[data-eng^="123"] :is(#lkDs,#lkFx,#lkSt){font-size:11.5px!important;line-height:1.12!important}#lk #lkInfo[data-eng^="123"] #lkR{margin-bottom:2px!important}
 #lk #lkInfo[data-eng^="1234"] #lkNm{font-size:16px!important}#lk #lkInfo[data-eng^="1234"] #lkFx{display:none!important}
-#lk #lkInfo #lkEq{overflow:visible!important;min-height:36px;line-height:1.15!important}
+#lk #lkInfo #lkEq{min-height:38px;line-height:1.15!important}
 #lk #lkOf,#lk #lkG span,#lk #lkG b,#lk #lkG .card b,#lk #mlk button,#lk #mlkL{font-weight:800!important}
 .ftB{background:linear-gradient(#ffd94a,#ffb020)!important;color:#2a1204!important;border:3px solid #0a0616!important;border-radius:14px!important;box-shadow:0 4px 0 #0a0616!important;font-weight:900!important;text-shadow:none!important;padding:10px!important}
 #edit #ec{width:auto!important;max-width:100%;aspect-ratio:450/800;align-self:center;margin:0 auto}
@@ -14211,6 +14212,13 @@ html.k39 body:not(#_):not(#_) .mfO h2,html.k39 body:not(#_):not(#_) .m17 h2,html
 (()=>{const s=document.getElementById('lkSt'),e=document.getElementById('lkEq');if(!s||!e)return;const f=()=>{const d=s.textContent.trim()===e.textContent.trim();if(s.classList.contains('dopp')!==d)s.classList.toggle('dopp',d);
  /* Langer Text: Schritt für Schritt kompakter, bis alles in die Karte passt */
  const I=document.getElementById('lkInfo'),H=document.getElementById('lkHero');if(!H.offsetHeight)return;const passt=()=>{const r=H.getBoundingClientRect();return[...I.children].every(x=>{const q=x.getBoundingClientRect();return!q.height||(q.top>=r.top+7&&q.bottom<=r.bottom-7)})};let k=0;I.dataset.eng='';while(!passt()&&k<4)I.dataset.eng='1234'.slice(0,++k)};new MutationObserver(f).observe(s.parentElement,{childList:true,subtree:true,characterData:true});addEventListener('resize',f);document.getElementById('bLk').addEventListener('click',()=>setTimeout(f,60));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);f()})();
+
+/* Teile kommender Saisons verstecken. Sie kommen von selbst, sobald ihre Saison läuft. Was man schon besitzt, bleibt sichtbar */
+(()=>{const weg=[],nr=()=>bpSeason()+1,zu=it=>__sai.of(it)>nr()&&!(save.owned||[]).includes(it.id);
+ const f=()=>{let n=0;for(let i=weg.length-1;i>=0;i--){const [t,k,it]=weg[i];if(!zu(it)){if(!ITEMS[t].includes(it))ITEMS[t].splice(Math.min(k,ITEMS[t].length),0,it);weg.splice(i,1);n++}}
+  for(const t of'sbwp')for(let i=ITEMS[t].length-1;i>=0;i--)if(zu(ITEMS[t][i])){weg.push([t,i,ITEMS[t][i]]);ITEMS[t].splice(i,1);n++}
+  if(n){try{setCoins()}catch(e){}if(cur==='lk')try{lkRender()}catch(e){}}};
+ f();setInterval(f,3000)})();
 </script>
 </body>
 </html>
